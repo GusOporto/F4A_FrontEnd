@@ -24,7 +24,7 @@ function BlogDetailPage() {
     }
 
     return (
-        <section className="route-page container my-5">
+        <section className="route-page">
             <button
                 className="btn btn-link text-decoration-none mb-4 p-0 fw-bold"
                 onClick={() => navigate('/blog')}

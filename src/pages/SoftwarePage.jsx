@@ -29,15 +29,15 @@ function SoftwarePage({ isLoggedIn }) {
   };
 
   return (
-    <section className="route-page container my-4">
-      <div className="mb-4">
+    <section className="route-page">
+      <div className="text-center mb-4">
         <Text variant="p" className="page-eyebrow">
           CATÁLOGO F4A
         </Text>
         <Text variant="h1" className="page-title display-5 fw-bold">
           Software y Licencias
         </Text>
-        <Text className="page-description text-secondary">
+        <Text className="page-description text-secondary mx-auto">
           Explora nuestra selección de utilidades y software digital disponible.
         </Text>
       </div>

@@ -3,7 +3,7 @@ import '../styles/pages/Pages.css'; // Asegúrate de importar tus estilos
 
 function AboutPage() {
   return (
-    <section className="route-page container my-5">
+    <section className="route-page">
       <div className="mb-5 text-center">
         <Text variant="p" className="page-eyebrow">
           SOBRE NOSOTROS

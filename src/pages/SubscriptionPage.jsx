@@ -29,15 +29,15 @@ function SubscriptionsPage({ isLoggedIn }) {
     };
 
     return (
-        <section className="route-page container my-4">
-            <div className="mb-4">
+        <section className="route-page">
+            <div className="text-center mb-4">
                 <Text variant="p" className="page-eyebrow">
                     CATÁLOGO F4A
                 </Text>
                 <Text variant="h1" className="page-title display-5 fw-bold">
                     Suscripciones y Membresías
                 </Text>
-                <Text className="page-description text-secondary">
+                <Text className="page-description text-secondary mx-auto">
                     Adquiere tarjetas de tiempo de juego, membresías y accesos exclusivos.
                 </Text>
             </div>

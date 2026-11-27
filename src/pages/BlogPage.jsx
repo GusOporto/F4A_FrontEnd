@@ -7,7 +7,7 @@ function BlogPage() {
     const blogs = blogService.getAll();
 
     return (
-        <section className="route-page container my-5">
+        <section className="route-page">
             <div className="text-center mb-5">
                 <Text variant="p" className="page-eyebrow">
                     PUBLICACIONES Y NOVEDADES
@@ -16,7 +16,7 @@ function BlogPage() {
                     Blog F4A
                 </Text>
                 <Text className="page-description text-secondary mx-auto">
-                    Noticias, tutoriales de activación y novedades del mundo de los videojuegos y licencias digitales[cite: 3, 4].
+                    Noticias, tutoriales de activación y novedades del mundo de los videojuegos y licencias digitales.
                 </Text>
             </div>
 
@@ -42,7 +42,7 @@ function BlogPage() {
                                     <div>
                                         <div className="d-flex justify-content-between align-items-center mb-2">
                                             <span className="badge bg-secondary">{blog.categoria}</span>
-                                            <small className="text-muted">{blog.fecha}</small>
+                                            <small className="text">{blog.fecha}</small>
                                         </div>
                                         <h5 className="fw-bold mb-3 text-white">{blog.titulo}</h5>
                                         <p className="card-custom-text mb-4">

@@ -45,7 +45,7 @@ function ProductDetailPage({ isLoggedIn }) {
     }
 
     return (
-        <section className="route-page container my-5">
+        <section className="route-page">
             {/* Botón para regresar al catálogo anterior */}
             <button
                 className="btn btn-link text-decoration-none mb-4 p-0 fw-bold"

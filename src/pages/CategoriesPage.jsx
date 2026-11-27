@@ -7,8 +7,10 @@ function CategoriesPage() {
 
   return (
     <section className="route-page">
-      <Text variant="p" className="page-eyebrow">CATÁLOGO F4A</Text>
-      <Text variant="h1" className="page-title">Categorías</Text>
+      <div className="text-center mb-4">
+        <Text variant="p" className="page-eyebrow">CATÁLOGO F4A</Text>
+        <Text variant="h1" className="page-title display-5 fw-bold">Categorías</Text>
+      </div>
       <div className="category-grid">
         {categories.map((category) => (
           <Enlaces className="category-card" href={`/categorias/${category.id}`} key={category.id}>

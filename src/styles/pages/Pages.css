@@ -8,7 +8,7 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: clamp(3rem, 7vw, 5rem) 1.5rem;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem) 1.5rem;
   text-align: left;
 }
 
@@ -22,7 +22,7 @@
 
 .route-page .page-title,
 .home-content .page-title {
-  margin: 0 0 1rem;
+ 
   color: #101814;
   font-size: clamp(2rem, 5vw, 3.25rem);
   font-weight: 750;

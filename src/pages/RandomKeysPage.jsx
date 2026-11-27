@@ -29,15 +29,15 @@ function RandomKeysPage({ isLoggedIn }) {
     };
 
     return (
-        <section className="route-page container my-4">
-            <div className="mb-4">
+        <section className="route-page">
+            <div className="text-center mb-4">
                 <Text variant="p" className="page-eyebrow">
                     CATÁLOGO F4A
                 </Text>
                 <Text variant="h1" className="page-title display-5 fw-bold">
                     Llaves Aleatorias (Random Keys)
                 </Text>
-                <Text className="page-description text-secondary">
+                <Text className="page-description text-secondary mx-auto">
                     Pon a prueba tu suerte y consigue llaves digitales sorpresa al mejor precio.
                 </Text>
             </div>

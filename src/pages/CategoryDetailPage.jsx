@@ -18,7 +18,7 @@ function CategoryDetailPage({ isLoggedIn }) {
 
   if (!category) {
     return (
-      <section className="route-page">
+      <section className="route-page text-center">
         <Text variant="h1" className="page-title">Categoría no encontrada</Text>
         <Link className="page-action" to="/categorias">Volver a categorías</Link>
       </section>
@@ -26,12 +26,12 @@ function CategoryDetailPage({ isLoggedIn }) {
   }
 
   return (
-    <section className="route-page container my-4">
-      <div className="mb-4">
+    <section className="route-page">
+      <div className="text-center mb-4">
         <Text variant="p" className="page-eyebrow">CATÁLOGO F4A</Text>
         <Text variant="h1" className="page-title display-5 fw-bold">{category.nombre}</Text>
         {category.descripcion && (
-          <Text className="page-description text-secondary">{category.descripcion}</Text>
+          <Text className="page-description text-secondary mx-auto">{category.descripcion}</Text>
         )}
       </div>
 

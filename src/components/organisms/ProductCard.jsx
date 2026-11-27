@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import Image from '../atoms/Image';
 import Text from '../atoms/Text';
 import Boton from '../atoms/Boton';
@@ -13,9 +13,23 @@ function ProductCards({ producto, isLoggedIn = false, onAddToCart, detailTo }) {
         maximumFractionDigits: 0,
     }).format(precio);
     const agotado = Number(stock) === 0;
+    const navigate = useNavigate();
+
+    const handleCardClick = (event) => {
+        if (!detalle || event.target.closest?.('a, button')) return;
+        navigate(detalle);
+    };
 
     return (
-        <article className="tarjeta-producto">
+        <article className="tarjeta-producto" onClick={handleCardClick}>
+            {detalle && (
+                <Link
+                    className="product-card-overlay"
+                    to={detalle}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                />
+            )}
             <Image
                 src={imagen}
                 alt={nombre}
