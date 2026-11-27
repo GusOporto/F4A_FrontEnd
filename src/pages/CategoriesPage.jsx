@@ -13,7 +13,7 @@ function CategoriesPage() {
       </div>
       <div className="category-grid">
         {categories.map((category) => (
-          <Enlaces className="category-card" href={`/categorias/${category.id}`} key={category.id}>
+          <Enlaces className={`category-card category-card-${category.id}`} href={`/categorias/${category.id}`} key={category.id}>
             <Text variant="h2" className="category-title">{category.nombre}</Text>
             {category.descripcion && <Text className="category-description">{category.descripcion}</Text>}
             <Text className="category-action">Ver categoría →</Text>
