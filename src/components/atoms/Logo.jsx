@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'; // 1. Importamos Link
-import logoImg from "https://i.ibb.co/dMYqF4mF/logo.webp";
+import { Link } from 'react-router-dom';
+import logoImg from '../../assets/images/logo.webp';
 import '../../styles/atoms/Logo.css';
 
 function Logo({ alt = "Logo de la página", className = "", href = "/" }) {
