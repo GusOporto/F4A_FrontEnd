@@ -45,7 +45,7 @@
   background-color: #000000;
   background-image:
     linear-gradient(to right, #000000 18%, rgba(7, 17, 12, 0.85) 48%, rgba(7, 17, 12, 0.2) 100%),
-    url('../../assets/images/GTAVI.webp');
+    url(https://i.ibb.co/VYn8JStp/GTAVI.webp);
   background-position: center, center, right top;
   background-repeat: no-repeat;
   background-size: cover;
@@ -114,7 +114,7 @@
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.category-card > * {
+.category-card>* {
   position: relative;
   z-index: 1;
 }
@@ -123,28 +123,28 @@
   background-image:
     radial-gradient(ellipse at 85% 10%, rgba(20, 253, 136, 0.25), transparent 50%),
     linear-gradient(to right, #07110c 25%, rgba(7, 17, 12, 0.85) 60%, rgba(7, 17, 12, 0.2) 100%),
-    url('../../assets/images/juegos.webp');
+    url(https://i.ibb.co/4RZLR7jz/juegos.webp);
 }
 
 .category-card-2 {
   background-image:
     radial-gradient(ellipse at 85% 10%, rgba(41, 129, 222, 0.3), transparent 50%),
     linear-gradient(to right, #07110c 25%, rgba(7, 17, 12, 0.85) 60%, rgba(7, 17, 12, 0.2) 100%),
-    url('../../assets/images/software.webp');
+    url(https://i.ibb.co/zhQ4CRQz/software.webp);
 }
 
 .category-card-3 {
   background-image:
     radial-gradient(ellipse at 85% 10%, rgba(245, 158, 11, 0.25), transparent 50%),
     linear-gradient(to right, #07110c 25%, rgba(7, 17, 12, 0.85) 60%, rgba(7, 17, 12, 0.2) 100%),
-    url('../../assets/images/suscripcion.webp');
+    url(https://i.ibb.co/DDC41kRD/suscripcion.webp);
 }
 
 .category-card-4 {
   background-image:
     radial-gradient(ellipse at 85% 10%, rgba(168, 85, 247, 0.25), transparent 50%),
     linear-gradient(to right, #07110c 25%, rgba(7, 17, 12, 0.85) 60%, rgba(7, 17, 12, 0.2) 100%),
-    url('../../assets/images/randomkey.webp');
+    url(https://i.ibb.co/tPkSByMm/randomkey.webp);
 }
 
 .category-card:hover {

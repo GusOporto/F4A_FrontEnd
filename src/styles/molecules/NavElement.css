@@ -1,4 +1,4 @@
-.header-bottom{
+.header-bottom {
     display: flex;
     justify-content: center;
     gap: 25px;
@@ -9,7 +9,7 @@
     margin-right: auto;
 }
 
-.custom-nav-link{
+.custom-nav-link {
     color: white;
     text-decoration: none;
     font-size: 0.95rem;
@@ -24,7 +24,7 @@
     /* Fondo con degradado ascendente + imagen */
     background-image:
         linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent),
-        url('../../assets/images/Gemini.webp');
+        url(https://i.ibb.co/1YTkkktt/Gemini.webp);
 
     /* Configuración de posición y tamaño */
     background-size: cover;
