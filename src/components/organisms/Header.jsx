@@ -24,7 +24,7 @@ export const Header = ({ isRegistered = false, currentUser = null }) => {
 
   const accountLabel = !currentUser
     ? 'Acceder'
-    : currentUser.rol === 'admin'
+    : currentUser.rol === 'ADMIN'
       ? 'Admin'
       : 'Mi cuenta';
 

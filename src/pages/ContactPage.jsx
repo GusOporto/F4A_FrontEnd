@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import Text from '../components/atoms/Text';
 import { ticketService } from '../data/dbService';
+import { obtenerSesion } from '../services/authService';
 
 function getInitialFormData() {
   const formData = { nombre: '', correo: '', mensaje: '' };
 
   try {
-    const session = localStorage.getItem('f4a_session') || localStorage.getItem('usuario_sesion');
-    if (!session) return formData;
+    const user = obtenerSesion();
+    if (!user) return formData;
 
-    const user = JSON.parse(session);
     return {
       ...formData,
       nombre: `${user.nombre || ''} ${user.apellidos || ''}`.trim(),

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Text from '../components/atoms/Text';
 import { ventaService } from '../data/dbService';
 import { cartService } from '../services/cartService';
+import { obtenerSesion } from '../services/authService';
 
 function readCartItems() {
   return cartService.getItems();
@@ -21,10 +22,9 @@ function readCheckoutFormData() {
   };
 
   try {
-    const session = localStorage.getItem('f4a_session') || localStorage.getItem('usuario_sesion');
-    if (!session) return defaults;
+    const user = obtenerSesion();
+    if (!user) return defaults;
 
-    const user = JSON.parse(session);
     return {
       ...defaults,
       nombre: user.nombre || '',
