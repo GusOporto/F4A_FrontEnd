@@ -39,10 +39,10 @@ export const initialDatabase = {
         }
     ],
     categorias: [
-        { id: 1, nombre: "Juegos", descripcion: "Llaves digitales de videojuegos" },
-        { id: 2, nombre: "Software", descripcion: "Licencias de software y utilidades" },
-        { id: 3, nombre: "Subscripciones", descripcion: "Tarjetas de membresía y tiempo de juego" },
-        { id: 4, nombre: "Llaves Aleatorias", descripcion: "Random Keys" }
+        { id: 1, nombre: "Videojuegos", descripcion: "Explora nuestra selección de llaves digitales y títulos disponibles." },
+        { id: 2, nombre: "Software y Licencias", descripcion: "Explora nuestra selección de utilidades y software digital disponible." },
+        { id: 3, nombre: "Suscripciones y Membresías", descripcion: "Adquiere tarjetas de tiempo de juego, membresías y accesos exclusivos." },
+        { id: 4, nombre: "Llaves Aleatorias (Random Keys)", descripcion: "Pon a prueba tu suerte y consigue llaves digitales sorpresa al mejor precio." }
     ],
     productos: [
         {
