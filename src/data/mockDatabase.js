@@ -42,7 +42,7 @@ export const initialDatabase = {
         { id: 1, nombre: "Juegos", descripcion: "Llaves digitales de videojuegos" },
         { id: 2, nombre: "Software", descripcion: "Licencias de software y utilidades" },
         { id: 3, nombre: "Subscripciones", descripcion: "Tarjetas de membresía y tiempo de juego" },
-        { id: 4, nombre: "Llaves Aleatorias", descripcion: "Random Steam Keys" }
+        { id: 4, nombre: "Llaves Aleatorias", descripcion: "Random Keys" }
     ],
     productos: [
         {
@@ -113,7 +113,7 @@ export const initialDatabase = {
             stock: 5, // Stock crítico para pruebas de admin
             esOferta: true,
             imagen: steamKeyImage,
-            descripcion: "Consigue una llave de juego aleatoria."
+            descripcion: "Consigue una llave de juego aleatoria para Steam."
         },
         {
             id: 402,
