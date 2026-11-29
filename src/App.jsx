@@ -3,8 +3,6 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import './styles/pages/Pages.css';
 import MainLayout from './components/templates/MainLayout.jsx';
 import HomePage from './pages/HomePage.jsx';
-import GamingPage from './pages/GamingPage.jsx';
-import SoftwarePage from './pages/SoftwarePage.jsx';
 import CartPage from './pages/CartPage.jsx';
 import PaymentSuccessPage from './pages/PaymentSuccessPage.jsx';
 import PaymentFailurePage from './pages/PaymentFailurePage.jsx';
@@ -14,8 +12,6 @@ import CategoriesPage from './pages/CategoriesPage.jsx';
 import CategoryDetailPage from './pages/CategoryDetailPage.jsx';
 import InfoPage from './pages/InfoPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
-import SubscriptionPage from './pages/SubscriptionPage.jsx';
-import RandomKeysPage from './pages/RandomKeysPage.jsx';
 import OffersPage from './pages/OffersPage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import ProductDetailPage from './pages/ProductDetailPage.jsx';
@@ -37,10 +33,8 @@ function App() {
         <Route index element={<HomePage />} />
 
         {/* Pasamos isLoggedIn a las páginas de productos para habilitar/bloquear el botón de compra */}
-        <Route path="gaming" element={<GamingPage isLoggedIn={isRegistered} />} />
         <Route path="buscar" element={<SearchPage isLoggedIn={isRegistered} />} />
         <Route path="producto/:id" element={<ProductDetailPage isLoggedIn={isRegistered} />} />
-        <Route path="software" element={<SoftwarePage isLoggedIn={isRegistered} />} />
         <Route path="carrito" element={<CartPage isLoggedIn={isRegistered} />} />
         <Route path="pago-exitoso" element={<PaymentSuccessPage />} />
         <Route path="pago-error" element={<PaymentFailurePage />} />
@@ -48,9 +42,6 @@ function App() {
         <Route path="contacto" element={<ContactPage />} />
         <Route path="categorias" element={<CategoriesPage />} />
         <Route path="categorias/:id" element={<CategoryDetailPage isLoggedIn={isRegistered} />} />
-        <Route path="subscripciones" element={<SubscriptionPage isLoggedIn={isRegistered} />} />
-        <Route path="regalos" element={<InfoPage title="Regalos digitales" description="Pronto podrás explorar opciones de regalo en F4A." />} />
-        <Route path="randomkey" element={<RandomKeysPage isLoggedIn={isRegistered} />} />
         <Route path="faqs" element={<InfoPage title="Preguntas frecuentes" description="Consulta las preguntas frecuentes en el inicio de F4A." />} />
         <Route path="terminos" element={<InfoPage title="Términos y condiciones" description="El contenido legal de F4A estará disponible aquí próximamente." />} />
         <Route path="privacidad" element={<InfoPage title="Privacidad" description="La política de privacidad de F4A estará disponible próximamente." />} />
