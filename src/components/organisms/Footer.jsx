@@ -8,10 +8,10 @@ const footerGroups = [
     id: 'store',
     title: 'Explora F4A',
     links: [
-      { label: 'Videojuegos', href: '/categoria/1' },
-      { label: 'Software y Licencias', href: '/categoria/2' },
-      { label: 'Suscripciones y Membresías', href: '/categoria/3' },
-      { label: 'Llaves Aleatorias', href: '/categoria/4' },
+      { label: 'Videojuegos', href: '/categorias/1' },
+      { label: 'Software y Licencias', href: '/categorias/2' },
+      { label: 'Suscripciones y Membresías', href: '/categorias/3' },
+      { label: 'Llaves Aleatorias', href: '/categorias/4' },
     ],
   },
   {
@@ -45,10 +45,10 @@ const footerGroups = [
 ];
 
 const productTypes = [
-  { label: 'Videojuegos', href: '/categoria/1' },
-  { label: 'Software', href: '/categoria/2' },
-  { label: 'Suscripciones', href: '/categoria/3' },
-  { label: 'Llaves Aleatorias', href: '/categoria/4' },
+  { label: 'Videojuegos', href: '/categorias/1' },
+  { label: 'Software', href: '/categorias/2' },
+  { label: 'Suscripciones', href: '/categorias/3' },
+  { label: 'Llaves Aleatorias', href: '/categorias/4' },
 ];
 
 function Footer() {
