@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { login, guardarSesion, cerrarSesion, obtenerSesion } from '../../services/AuthService';
+import { login, guardarSesion, cerrarSesion, obtenerSesion } from '../../services/authService';
 import '../../styles/molecules/AuthDropdown.css';
 
 export const AuthDropdown = ({ onClose }) => {
