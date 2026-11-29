@@ -2,14 +2,10 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Text from '../components/atoms/Text';
 import { ventaService } from '../data/dbService';
+import { cartService } from '../services/cartService';
 
 function readCartItems() {
-  try {
-    return JSON.parse(localStorage.getItem('f4a_cart') || '[]');
-  } catch (error) {
-    console.error('Error al leer el carrito:', error);
-    return [];
-  }
+  return cartService.getItems();
 }
 
 function readCheckoutFormData() {
@@ -57,10 +53,10 @@ function CartPage() {
 
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
 
-  // Actualizar localStorage cada vez que cambia el carrito
+  // Actualizar localStorage y avisar al contador del header
   const updateCart = (newCart) => {
     setCartItems(newCart);
-    localStorage.setItem('f4a_cart', JSON.stringify(newCart));
+    cartService.save(newCart);
   };
 
   // Modificar cantidad de un producto
@@ -153,15 +149,15 @@ function CartPage() {
   };
 
   return (
-    <section className="route-page container my-5">
-      <div className="mb-4">
+    <section className="route-page">
+      <div className="text-center mb-4">
         <Text variant="p" className="page-eyebrow">
           CHECKOUT & CARRITO
         </Text>
         <Text variant="h1" className="page-title display-5 fw-bold">
           Carrito de Compras
         </Text>
-        <Text className="page-description text-secondary">
+        <Text className="page-description text-secondary mx-auto">
           Revisa tus productos seleccionados e ingresa tus datos de envío para finalizar la compra.
         </Text>
       </div>

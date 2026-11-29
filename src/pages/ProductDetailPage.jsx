@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import Text from '../components/atoms/Text';
 import { productoService } from '../data/dbService';
+import { cartService } from '../services/cartService';
 
 function ProductDetailPage({ isLoggedIn }) {
     const { id } = useParams();
@@ -8,23 +9,7 @@ function ProductDetailPage({ isLoggedIn }) {
     const producto = productoService.getById(id);
 
     const handleAgregarAlCarrito = (producto, cantidadSeleccionada = 1) => {
-        // 1. Obtener el carrito actual desde localStorage
-        const cart = JSON.parse(localStorage.getItem('f4a_cart') || '[]');
-
-        // 2. Comprobar si el producto ya existe en el carrito
-        const index = cart.findIndex((item) => item.id === producto.id);
-
-        if (index >= 0) {
-            // Si ya existe, sumamos la cantidad seleccionada
-            cart[index].cantidad += cantidadSeleccionada;
-        } else {
-            // Si es nuevo, lo agregamos con la cantidad seleccionada
-            cart.push({ ...producto, cantidad: cantidadSeleccionada });
-        }
-
-        // 3. Guardar el carrito actualizado en localStorage
-        localStorage.setItem('f4a_cart', JSON.stringify(cart));
-
+        cartService.addItem(producto, cantidadSeleccionada);
         alert(`¡${cantidadSeleccionada} unidad(es) de "${producto.nombre}" añadida(s) al carrito con éxito!`);
     };
 

@@ -1,5 +1,7 @@
 const CART_KEY = 'f4a_cart';
 
+export const CART_CHANGED_EVENT = 'f4a:cart-changed';
+
 // Lectura tolerante: un carrito corrupto no debe romper el catálogo.
 const readCart = () => {
     try {
@@ -12,10 +14,20 @@ const readCart = () => {
 
 const writeCart = (cart) => {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    // El evento 'storage' no se dispara en la misma pestaña que escribe,
+    // así que avisamos explícitamente al Header (y a cualquier otro subscriptor).
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(CART_CHANGED_EVENT, { detail: cart }));
+    }
 };
 
 export const cartService = {
     getItems: readCart,
+
+    save: (cart) => {
+        writeCart(cart);
+        return cart;
+    },
 
     addItem: (producto, cantidad = 1) => {
         const cart = readCart();
@@ -35,6 +47,6 @@ export const cartService = {
     },
 
     clear: () => {
-        localStorage.removeItem(CART_KEY);
+        writeCart([]);
     },
 };

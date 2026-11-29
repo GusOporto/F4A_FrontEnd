@@ -5,7 +5,7 @@ import '../../styles/organisms/Header.css';
 import SearchBar from '../molecules/SearchBar';
 import NavElement from '../molecules/NavElement';
 import AuthDropdown from '../molecules/AuthDropdown';
-import { cartService } from '../../services/cartService';
+import { cartService, CART_CHANGED_EVENT } from '../../services/cartService';
 
 export const Header = ({ isRegistered = false, currentUser = null }) => {
   const { pathname } = useLocation();
@@ -53,10 +53,14 @@ export const Header = ({ isRegistered = false, currentUser = null }) => {
 
     updateCartCount();
 
-    // Escuchar el evento 'storage' por si cambia el carrito en otra pestaña/componente
+    // El carrito avisa en la misma pestaña y 'storage' cubre otras pestañas
+    window.addEventListener(CART_CHANGED_EVENT, updateCartCount);
     window.addEventListener('storage', updateCartCount);
-    return () => window.removeEventListener('storage', updateCartCount);
-  }, [pathname]); // Se actualiza automáticamente cada vez que cambias de página/ruta
+    return () => {
+      window.removeEventListener(CART_CHANGED_EVENT, updateCartCount);
+      window.removeEventListener('storage', updateCartCount);
+    };
+  }, [pathname]); // También se recalcula al cambiar de página/ruta
 
   const navLinks = [
     { id: 'home', href: '/', label: 'Home', active: true },
