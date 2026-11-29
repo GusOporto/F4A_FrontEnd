@@ -23,21 +23,12 @@ import SearchPage from './pages/SearchPage.jsx';
 import BlogPage from './pages/BlogPage.jsx';
 import BlogDetailPage from './pages/BlogDetailPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
-function readCurrentUser(){
-  try{
-    const savedUser =
-      localStorage.getItem('f4a_session') ||
-      localStorage.getItem('usuario_sesion');
-    return savedUser ? JSON.parse(savedUser) : null;
-  }catch{
-    return null;
-  }
-}
+import { obtenerSesion } from './services/authService';
 
 function App() {
-  const [currentUser] = useState(readCurrentUser);
+  const [currentUser] = useState(obtenerSesion);
   const isRegistered = Boolean(currentUser);
-  const isAdmin = currentUser?.rol === 'admin';
+  const isAdmin = currentUser?.rol === 'ADMIN';
 
   return (
     <Routes>

@@ -1,48 +1,33 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usuarioService } from '../../data/dbService';
+import { login, guardarSesion, cerrarSesion, obtenerSesion } from '../../services/authService';
 import '../../styles/molecules/AuthDropdown.css';
 
 export const AuthDropdown = ({ onClose }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [currentUser, setCurrentUser] = useState(() => {
-    try {
-      const session = localStorage.getItem('f4a_session') || localStorage.getItem('usuario_sesion');
-      return session ? JSON.parse(session) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [currentUser, setCurrentUser] = useState(obtenerSesion);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    // Utilizamos el servicio importado correctamente arriba
-    const usuarioEncontrado = usuarioService.login(email, password);
-
-    if (usuarioEncontrado) {
-      // Guardar sesión y actualizar el estado interno
-      localStorage.setItem('f4a_session', JSON.stringify(usuarioEncontrado));
-      setCurrentUser(usuarioEncontrado);
+    try {
+      const respuesta = await login(email.trim().toLowerCase(), password);
+      const sesion = guardarSesion(respuesta);
+      setCurrentUser(sesion);
       onClose();
-
-      // Recargar la página para refrescar el Header y los permisos de compra
       window.location.reload();
-    } else {
-      setError('Correo o contraseña incorrectos. Inténtalo de nuevo.');
+    } catch (err) {
+      setError(err.message);
     }
   };
 
   const handleLogout = () => {
-    // Eliminar la sesión del localStorage
-    localStorage.removeItem('f4a_session');
+    cerrarSesion();
     setCurrentUser(null);
     onClose();
-
-    // Recargar la página para limpiar los estados globales
     window.location.reload();
   };
 
@@ -51,7 +36,7 @@ export const AuthDropdown = ({ onClose }) => {
       {currentUser ? (
         /* ================= VISTA: USUARIO LOGUEADO ================= */
         <div className="auth-logged-in text-center p-2">
-          <h3 className="auth-title mb-2">¡Hola, {currentUser.nombre}!</h3>
+          <h3 className="auth-title mb-2">¡Hola, {currentUser.nombre || currentUser.correo}!</h3>
           <p className="text-secondary small mb-1">
             Rol: <span className="fw-bold text-secondary">{currentUser.rol}</span>
           </p>
@@ -59,7 +44,7 @@ export const AuthDropdown = ({ onClose }) => {
             {currentUser.correo}
           </p>
 
-          {currentUser.rol === 'admin' && (
+          {currentUser.rol === 'ADMIN' && (
             <Link to="/admin" className="btn btn-outline-primary btn-sm w-100 mb-2">
               Panel de Administración
             </Link>

@@ -1,27 +1,19 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Text from '../components/atoms/Text';
-import { usuarioService, initDB } from '../data/dbService';
+import { registrar, guardarSesion } from '../services/authService';
 
 function RegisterPage() {
-  const navigate = useNavigate();
-
-  // Estado para el formulario alineado con el esquema de la base de datos
   const [formData, setFormData] = useState({
     nombre: '',
     apellidos: '',
     correo: '',
     password: '',
-    confirmPassword: '',
-    calle: '',
-    departamento: '',
-    region: 'Región Metropolitana de Santiago',
-    comuna: '',
-    indicaciones: ''
+    confirmPassword: ''
   });
 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -31,7 +23,7 @@ function RegisterPage() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
@@ -40,106 +32,57 @@ function RegisterPage() {
     const nombreLimpio = formData.nombre.trim();
     const apellidosLimpios = formData.apellidos.trim();
     const correoLimpio = formData.correo.trim().toLowerCase();
-    const calleLimpia = formData.calle.trim();
-    const comunaLimpia = formData.comuna.trim();
-    const regionLimpia = formData.region.trim();
-    const deptoLimpio = formData.departamento.trim();
-    const indicacionesLimpias = formData.indicaciones.trim();
 
     // Expresiones regulares de validación
-    const regexTexto = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,}$/; // Solo letras y espacios, mínimo 2 caracteres
-    const regexCorreo = /^[a-zA-Z0-9]+([._%+-][a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;  // Formato de correo válido
+    const regexTexto = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{2,}$/;
+    const regexCorreo = /^[a-zA-Z0-9]+([._%+-][a-zA-Z0-9]+)*@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
 
     // --- VALIDACIONES POR CAMPO ---
-
-    // Validar Nombre (evita puntos, números o solo 1 letra)
     if (!regexTexto.test(nombreLimpio)) {
       setError('El nombre debe tener al menos 2 caracteres y contener solo letras.');
       return;
     }
 
-    // Validar Apellidos (evita puntos, números o solo 1 letra)
     if (!regexTexto.test(apellidosLimpios)) {
       setError('El apellido debe tener al menos 2 caracteres y contener solo letras.');
       return;
     }
 
-    // Validar Correo Electrónico
     if (!regexCorreo.test(correoLimpio)) {
       setError('Por favor, ingresa un correo electrónico válido (ej. usuario@dominio.com).');
       return;
     }
 
-    // Validar Contraseña (mínimo 3 caracteres)
-    if (formData.password.length < 3) {
-      setError('La contraseña debe tener al menos 3 caracteres.');
+    if (formData.password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
 
-    // Validar Coincidencia de Contraseñas
     if (formData.password !== formData.confirmPassword) {
       setError('Las contraseñas no coinciden.');
       return;
     }
 
-    // Validar Calle y Número
-    if (calleLimpia.length < 4) {
-      setError('Por favor, ingresa una dirección de calle y número válida.');
-      return;
+    setEnviando(true);
+    try {
+      const respuesta = await registrar({
+        nombre: nombreLimpio,
+        apellidos: apellidosLimpios,
+        correo: correoLimpio,
+        password: formData.password,
+      });
+
+      guardarSesion(respuesta);
+      setSuccess('¡Cuenta creada! Entrando a tu cuenta...');
+
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1200);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setEnviando(false);
     }
-
-    // Validar Comuna
-    if (!regexTexto.test(comunaLimpia)) {
-      setError('La comuna debe tener al menos 2 caracteres y contener solo letras.');
-      return;
-    }
-
-    // Validar Región
-    if (!regionLimpia) {
-      setError('Por favor, ingresa una región válida.');
-      return;
-    }
-
-    // Inicializar DB en localStorage si no existe
-    initDB();
-
-    // Verificar si el correo ya está registrado en la base de datos
-    const usuariosActuales = usuarioService.getAll();
-    const existeUsuario = usuariosActuales.find(
-      (u) => u.correo.toLowerCase() === correoLimpio
-    );
-
-    if (existeUsuario) {
-      setError('El correo electrónico ya se encuentra registrado.');
-      return;
-    }
-
-    // Construir el objeto de usuario con la estructura exacta requerida por la base de datos
-    const nuevoUsuario = {
-      nombre: nombreLimpio,
-      apellidos: apellidosLimpios,
-      correo: correoLimpio,
-      password: formData.password,
-      rol: 'cliente', // Por defecto los registros públicos son clientes
-      direccion: {
-        calle: calleLimpia,
-        departamento: deptoLimpio,
-        region: regionLimpia,
-        comuna: comunaLimpia,
-        indicaciones: indicacionesLimpias
-      }
-    };
-
-    // Guardar en el localStorage a través del servicio
-    usuarioService.create(nuevoUsuario);
-
-    setSuccess('¡Cuenta creada con éxito! Redirigiendo al inicio de sesión...');
-
-    // Redirigir tras un breve retraso
-    setTimeout(() => {
-      navigate('/');
-      window.location.reload();
-    }, 2000);
   };
 
   return (
@@ -234,74 +177,8 @@ function RegisterPage() {
                 </div>
               </div>
 
-              <hr className="my-4 text-muted" />
-              <h5 className="mb-3 fw-bold">Dirección de Despacho</h5>
-
-              <div className="mb-3">
-                <label className="form-label small fw-bold">Calle y Número</label>
-                <input
-                  type="text"
-                  name="calle"
-                  className="form-control"
-                  placeholder="Ej. Los Crisantemos, Edificio Norte"
-                  value={formData.calle}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="row">
-                <div className="col-md-6 mb-3">
-                  <label className="form-label small fw-bold">Departamento / Oficina (Opcional)</label>
-                  <input
-                    type="text"
-                    name="departamento"
-                    className="form-control"
-                    placeholder="Ej. Depto 603"
-                    value={formData.departamento}
-                    onChange={handleChange}
-                  />
-                </div>
-                <div className="col-md-6 mb-3">
-                  <label className="form-label small fw-bold">Comuna</label>
-                  <input
-                    type="text"
-                    name="comuna"
-                    className="form-control"
-                    placeholder="Ej. Cerrillos"
-                    value={formData.comuna}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="mb-3">
-                <label className="form-label small fw-bold">Región</label>
-                <input
-                  type="text"
-                  name="region"
-                  className="form-control"
-                  value={formData.region}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="mb-4">
-                <label className="form-label small fw-bold">Indicaciones de entrega (Opcional)</label>
-                <textarea
-                  name="indicaciones"
-                  className="form-control"
-                  rows="2"
-                  placeholder="Ej. Dejar en conserjería"
-                  value={formData.indicaciones}
-                  onChange={handleChange}
-                ></textarea>
-              </div>
-
-              <button type="submit" className="btn-auth-submit">
-                Registrarse en F4A
+              <button type="submit" className="btn-auth-submit" disabled={enviando}>
+                {enviando ? 'Creando cuenta...' : 'Registrarse en F4A'}
               </button>
 
             </form>
