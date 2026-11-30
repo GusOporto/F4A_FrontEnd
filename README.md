@@ -1,23 +1,30 @@
 # F4A — Tienda de productos digitales
 
-Proyecto académico de tienda online para videojuegos, software, suscripciones y llaves digitales. La versión actual migra la interfaz a React y organiza la UI con componentes reutilizables inspirados en Atomic Design.
-
-> **Estado académico:** el catálogo, las cuentas y las compras usan datos simulados en `localStorage`. No hay backend ni pasarela de pago real. No uses datos personales o contraseñas reales en esta aplicación.
+Proyecto de tienda online para videojuegos, software, suscripciones y llaves digitales. La interfaz está construida con React y organizada con componentes reutilizables inspirados en Atomic Design, conectada en tiempo real a una API REST respaldada por PostgreSQL en Neon.
 
 ## Tecnologías
 
-- React 19 y JavaScript
-- Vite
-- React Router para navegación
-- Bootstrap 5 y CSS propio para estilos responsive
-- Jasmine y Karma para pruebas unitarias en Chromium Headless
-- React Testing Library para interacciones y consultas accesibles
-- Webpack y Babel para preparar JSX/CSS/assets durante los tests
+- **Frontend:** React 19, JavaScript (ESModules)
+- **Bundler y Servidor:** Vite
+- **Enrutamiento:** React Router (SPA)
+- **Estilos:** Bootstrap 5 y CSS personalizado moderno (Dark theme, glassmorphism, gradientes con degradados de transparencia)
+- **Backend / Persistencia:** API REST (Spring Boot) alojada en Render y base de datos relacional PostgreSQL en Neon
+- **Testing:** Jasmine, Karma (Chromium Headless) y React Testing Library
 
 ## Requisitos
 
 - Node.js 20 o superior
 - npm
+
+## Configuración y Variables de Entorno
+
+El proyecto se comunica con la API mediante la variable de entorno `VITE_API_URL`. Crea un archivo `.env` en la raíz del proyecto (si no existe):
+
+```env
+VITE_API_URL=https://f4a-backend.onrender.com
+```
+
+> **Nota:** Si la API no está disponible o tarda en responder (por ejemplo, arranque en frío en servicios como Render), el frontend cuenta con fallbacks locales seguros para evitar caídas de la interfaz.
 
 ## Instalación y ejecución
 
@@ -29,85 +36,73 @@ cd F4A_V2
 npm install
 ```
 
-En un clon limpio también puedes usar `npm ci`; respeta el lockfile y el parche local de `vendor/braces`.
-
 Inicia el servidor de desarrollo:
 
 ```bash
 npm run dev
 ```
 
-Vite mostrará la dirección local —normalmente `http://localhost:5173`— en la terminal.
+Vite mostrará la dirección local en la terminal (usualmente `http://localhost:5173`).
 
 ## Comandos disponibles
 
 | Comando | Descripción |
 | --- | --- |
 | `npm run dev` | Inicia Vite en modo desarrollo. |
-| `npm run build` | Genera la compilación de producción en `dist/`. |
-| `npm run preview` | Sirve localmente la compilación generada. |
-| `npm test` | Ejecuta las pruebas Jasmine con Karma y Chromium Headless. |
-| `npm run test:watch` | Mantiene Karma observando archivos y reejecuta las pruebas. |
-| `npm run lint` | Revisa el código con ESLint. |
-
-Karma busca Chromium automáticamente en Linux en las rutas estándar. En otros sistemas, define `CHROME_BIN` con la ruta al ejecutable de Chrome/Chromium antes de ejecutar los tests.
+| `npm run build` | Genera la compilación optimizada de producción en `dist/`. |
+| `npm run preview` | Previsualiza localmente la compilación de producción. |
+| `npm test` | Ejecuta las pruebas unitarias Jasmine con Karma y Chromium Headless. |
+| `npm run test:watch` | Modo observador de pruebas unitarias. |
+| `npm run lint` | Análisis estático de código con ESLint. |
 
 ## Funcionalidades actuales
 
-- Navegación SPA con páginas para inicio, categorías, videojuegos, software, suscripciones, llaves aleatorias, ofertas, blog, registro, contacto y carrito.
-- Panel `/admin` protegido por rol con perfil, CRUD de productos/categorías/usuarios, stock crítico, boletas, reportes por categoría, historial de compras y bandeja de tickets.
-- Catálogos alimentados por una base de datos de prueba local, con categorías, precios, stock, imágenes y ofertas.
-- Vista de detalle de producto.
-- Búsqueda de productos por nombre, categoría y descripción desde el buscador del encabezado (`/buscar?q=...`).
-- Compra restringida a usuarios con sesión iniciada: los invitados ven una invitación a registrarse en lugar del botón de carrito.
-- Carrito con lectura tolerante de datos corruptos y cantidad limitada por el stock del producto.
-- Registro e inicio de sesión simulados.
-- Carrito persistido en `localStorage`, cambio de cantidades y simulación de pago exitoso o fallido.
-- Mensajes del formulario de contacto guardados como tickets simulados; el panel permite marcar tickets como resueltos o reabrirlos.
-- Validaciones de formulario en registro y contacto.
-- FAQ en la página de inicio y páginas de resultado de pago.
-- Diseño adaptable basado en el grid y utilidades de Bootstrap, complementado con CSS del proyecto.
-
-Las compras y los mensajes de contacto son demostraciones locales: no procesan pagos ni envían información a un servidor.
+- **Conexión a API REST & Neon DB:**
+  - Consulta y administración directa de productos (`/api/v2/products`).
+  - Consulta y administración directa de categorías (`/api/v2/categories`).
+  - Consulta de regiones y plataformas de activación.
+  - Autenticación con JWT Bearer (`/api/v1/auth/login` y `/api/v1/auth/register`).
+- **Navegación y Catálogo:**
+  - Tarjetas de bienvenida con imágenes temáticas (GTA VI, categorías de juegos, software, suscripciones y llaves aleatorias) con degradados de transparencia de izquierda a derecha.
+  - Indicadores de carga asíncrona ("Cargando categorías...", "Buscando productos...") para una experiencia fluida sin falsos estados vacíos.
+  - Filtros dinámicos por categorías, detalles de producto y sección de ofertas especiales.
+  - Buscador global por nombre, categoría y descripción en `/buscar`.
+- **Panel Administrativo (`/admin`):**
+  - CRUD completo de productos y categorías interactuando con la API y persistencia en base de datos.
+  - Visualización de stock crítico, reportes de categorías y gestión de usuarios y tickets.
+- **Carrito y Compras:**
+  - Carrito tolerante a fallos persistido localmente (`f4a_cart`).
+  - Control de límites según el stock disponible del producto.
+  - Simulación de checkout con generación de boletas y órdenes de compra.
+- **Blog y Soporte:**
+  - Sección de blog con artículos y vistas de detalle.
+  - Formulario de contacto integrado con generación de tickets.
 
 ## Estructura del proyecto
 
 ```text
 src/
+├── assets/             # Imágenes optimizadas (juegos, software, logos, banners)
 ├── components/
-│   ├── atoms/          # Primitivas: Button, Input, Text, Image, Link y Logo
-│   ├── molecules/      # Composiciones pequeñas: SearchBar y AuthDropdown
-│   ├── organisms/      # Secciones: Header, Footer, FAQ y ProductCard
-│   └── templates/      # MainLayout compartido por las rutas
-├── pages/              # Vistas asociadas a rutas (incluye SearchPage)
-├── services/           # cartService: lectura segura y límites del carrito
-├── data/               # dbService y datos iniciales para la demostración
-├── styles/             # CSS por nivel de componente y páginas
+│   ├── atoms/          # Primitivas: Button, Input, Text, Image, Enlaces, Logo
+│   ├── molecules/      # Composiciones: SearchBar, NavElement, AuthDropdown
+│   ├── organisms/      # Módulos: Header, Footer, FAQ, ProductCard
+│   └── templates/      # Layout principal (MainLayout)
+├── pages/              # Vistas: Home, Categories, CategoryDetail, ProductDetail, Search, Cart, Admin, Blog, etc.
+├── services/           # apiClient (fetch centralizado + JWT), authService, cartService
+├── data/               # dbService (adaptadores y conexión API) y datos de respaldo
+├── styles/             # Hojas de estilo modulares por átomos, moléculas, organismos y páginas
 └── test/               # Pruebas unitarias
 ```
 
-`src/main.jsx` inicializa la base de datos local y monta la aplicación dentro de `BrowserRouter`. `src/App.jsx` declara las rutas y `MainLayout` comparte Header, contenido de ruta y Footer.
-
-## Datos y persistencia de demostración
-
-`src/data/mockDatabase.js` contiene usuarios, categorías, productos, ventas, tickets y entradas de blog de ejemplo. `src/data/dbService.js` proporciona funciones de acceso y operaciones CRUD apoyadas en `localStorage`.
-
-Las claves de almacenamiento usadas por la aplicación incluyen `f4a_database`, `f4a_session` y `f4a_cart`. Borrar los datos del sitio en el navegador reinicia esta persistencia local.
-
 ## Pruebas
 
-Las pruebas se ejecutan con **Jasmine + Karma** en Chromium Headless y React Testing Library. La suite contiene **75 casos** repartidos en 21 archivos: 48 de servicios de datos (`dbService`), 14 de componentes (`Button`, `SearchBar`, `ProductCard`, `MainLayout`), 9 del panel de administración, 3 de catálogo (categorías y ofertas) y 1 de `ContactPage`. La cobertura aproximada es de 70 % de sentencias y 48 % de ramas. El resumen se genera en `coverage/` al ejecutar `npm test`.
+Las pruebas se ejecutan con **Jasmine + Karma** en Chromium Headless y React Testing Library.
 
 ```bash
 npm test
 ```
 
-Karma genera un reporte HTML y un resumen de cobertura en `coverage/`. Se usan spies de Jasmine para callbacks y servicios; los tests de `dbService` verifican persistencia simulada en `localStorage`. Ejecuta `npm run lint` y `npm run build` como verificaciones adicionales.
-
-## Seguridad de dependencias de testing
-
-La versión publicada de `braces` usada indirectamente por Karma no tiene una versión upstream parcheada disponible. Para limitar el riesgo, el proyecto usa una copia local con un máximo de profundidad de 100 niveles, referenciada desde `vendor/braces`, y fija `chokidar` en 4.0.3. Esta mitigación es específica para la cadena de herramientas de pruebas. Verifica `npm audit` tras actualizar dependencias y reemplaza la copia local cuando exista una versión oficial corregida.
-
 ## Responsividad
 
-Bootstrap aporta el sistema de columnas y utilidades responsive; los estilos específicos están en `src/styles/` y `src/styles/pages/`. Para verificar cambios visuales, prueba al menos un ancho móvil, uno de tablet y uno de escritorio.
+Diseño adaptable basado en el sistema de cuadrícula de Bootstrap 5 complementado con CSS moderno. Optimizado para dispositivos móviles, tablets y escritorios.
