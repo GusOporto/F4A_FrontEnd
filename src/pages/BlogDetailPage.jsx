@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Text from '../components/atoms/Text';
 import { blogService } from '../data/dbService';
@@ -5,7 +6,31 @@ import { blogService } from '../data/dbService';
 function BlogDetailPage() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const blog = blogService.getById(id);
+    const [blog, setBlog] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let isMounted = true;
+        blogService.getById(id)
+            .then((data) => {
+                if (isMounted) {
+                    setBlog(data || null);
+                    setLoading(false);
+                }
+            })
+            .catch(() => {
+                if (isMounted) setLoading(false);
+            });
+        return () => { isMounted = false; };
+    }, [id]);
+
+    if (loading) {
+        return (
+            <div className="container my-5 text-center">
+                <Text variant="p">Cargando artículo...</Text>
+            </div>
+        );
+    }
 
     if (!blog) {
         return (

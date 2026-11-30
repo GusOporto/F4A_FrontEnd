@@ -55,7 +55,11 @@ function SearchPage({ isLoggedIn }) {
         </Text>
       </div>
 
-      {!query || resultados.length === 0 ? (
+      {loading ? (
+        <div className="text-center my-5">
+          <Text variant="p">Buscando productos...</Text>
+        </div>
+      ) : !query || resultados.length === 0 ? (
         <div className="alert alert-info text-center" role="status">
           {query
             ? 'No encontramos productos que coincidan con tu búsqueda. Prueba con otro término.'
