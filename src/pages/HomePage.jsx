@@ -1,10 +1,27 @@
+import { useState, useEffect } from 'react';
 import Enlaces from '../components/atoms/Enlaces';
 import Text from '../components/atoms/Text';
 import FaqSection from '../components/organisms/FaqSection';
 import { categoriaService } from '../data/dbService';
 
 function HomePage() {
-  const categories = categoriaService.getAll();
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    categoriaService.getAll()
+      .then((data) => {
+        if (isMounted) {
+          setCategories(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setLoading(false);
+      });
+    return () => { isMounted = false; };
+  }, []);
 
   return (
     <>

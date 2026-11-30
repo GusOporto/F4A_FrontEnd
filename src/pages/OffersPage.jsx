@@ -1,12 +1,27 @@
+import { useState, useEffect } from 'react';
 import Text from '../components/atoms/Text';
 import { productoService } from '../data/dbService';
 import ProductCard from '../components/organisms/ProductCard';
 import { cartService } from '../services/cartService';
 
 function OffersPage({ isLoggedIn }) {
-    const ofertas = productoService.getAllWithCategory().filter(
-        (producto) => producto.esOferta
-    );
+    const [ofertas, setOfertas] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let isMounted = true;
+        productoService.getAllWithCategory()
+            .then((productos) => {
+                if (isMounted) {
+                    setOfertas(productos.filter((producto) => producto.esOferta));
+                    setLoading(false);
+                }
+            })
+            .catch(() => {
+                if (isMounted) setLoading(false);
+            });
+        return () => { isMounted = false; };
+    }, []);
 
     const handleAgregarAlCarrito = (producto) => {
         cartService.addItem(producto, 1);
@@ -27,7 +42,11 @@ function OffersPage({ isLoggedIn }) {
                 </Text>
             </div>
 
-            {ofertas.length === 0 ? (
+            {loading ? (
+                <div className="text-center my-4">
+                    <Text variant="p">Cargando ofertas...</Text>
+                </div>
+            ) : ofertas.length === 0 ? (
                 <div className="alert alert-info text-center" role="alert">
                     No hay ofertas disponibles en este momento. ¡Vuelve pronto!
                 </div>

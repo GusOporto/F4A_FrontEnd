@@ -1,10 +1,26 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ventaService } from '../data/dbService';
 
 function PaymentSuccessPage() {
     const navigate = useNavigate();
-    const ventas = ventaService.getAll();
-    const ultimaOrden = ventas.at(-1) || null;
+    const [ultimaOrden, setUltimaOrden] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let isMounted = true;
+        ventaService.getAll()
+            .then((ventas) => {
+                if (isMounted) {
+                    setUltimaOrden(ventas.at(-1) || null);
+                    setLoading(false);
+                }
+            })
+            .catch(() => {
+                if (isMounted) setLoading(false);
+            });
+        return () => { isMounted = false; };
+    }, []);
 
     const handlePrint = () => {
         window.print();

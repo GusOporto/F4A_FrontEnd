@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Enlaces from '../components/atoms/Enlaces';
 import Text from '../components/atoms/Text';
 import { categoriaService, productoService, ticketService, usuarioService, ventaService } from '../data/dbService';
@@ -15,11 +15,11 @@ const emptyCategory = { nombre: '', descripcion: '' };
 const emptyUser = { nombre: '', apellidos: '', correo: '', password: '', rol: 'cliente' };
 
 function AdminPage({ currentUser }) {
-  const [products, setProducts] = useState(() => productoService.getAllWithCategory());
-  const [categories, setCategories] = useState(() => categoriaService.getAll());
-  const [sales] = useState(() => ventaService.getAll());
-  const [users, setUsers] = useState(() => usuarioService.getAll());
-  const [tickets, setTickets] = useState(() => ticketService.getAll());
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [sales, setSales] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [tickets, setTickets] = useState([]);
   const [productForm, setProductForm] = useState(emptyProduct);
   const [categoryForm, setCategoryForm] = useState(emptyCategory);
   const [userForm, setUserForm] = useState(emptyUser);
@@ -30,11 +30,70 @@ function AdminPage({ currentUser }) {
   const [selectedUser, setSelectedUser] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const refreshProducts = () => setProducts(productoService.getAllWithCategory());
-  const refreshCategories = () => setCategories(categoriaService.getAll());
-  const refreshUsers = () => setUsers(usuarioService.getAll());
-  const refreshTickets = () => setTickets(ticketService.getAll());
+  const refreshProducts = async () => {
+    try {
+      const data = await productoService.getAllWithCategory();
+      setProducts(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const refreshCategories = async () => {
+    try {
+      const data = await categoriaService.getAll();
+      setCategories(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const refreshUsers = async () => {
+    try {
+      const data = await usuarioService.getAll();
+      setUsers(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const refreshTickets = async () => {
+    try {
+      const data = await ticketService.getAll();
+      setTickets(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([
+      productoService.getAllWithCategory(),
+      categoriaService.getAll(),
+      ventaService.getAll(),
+      usuarioService.getAll(),
+      ticketService.getAll(),
+    ])
+      .then(([prods, cats, sls, usrs, tcks]) => {
+        if (!isMounted) return;
+        setProducts(prods);
+        setCategories(cats);
+        setSales(sls);
+        setUsers(usrs);
+        setTickets(tcks);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (isMounted) {
+          setError(err.message || 'Error al cargar datos');
+          setLoading(false);
+        }
+      });
+    return () => { isMounted = false; };
+  }, []);
 
   const completedSales = sales.filter((sale) => sale.estado === 'Completado');
   const salesTotal = completedSales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
@@ -64,7 +123,7 @@ function AdminPage({ currentUser }) {
     setEditingProductId(null);
   };
 
-  const submitProduct = (event) => {
+  const submitProduct = async (event) => {
     event.preventDefault();
     const productData = {
       ...productForm,
@@ -72,15 +131,19 @@ function AdminPage({ currentUser }) {
       precio: Number(productForm.precio),
       stock: Number(productForm.stock),
     };
-    if (editingProductId === null) {
-      productoService.create(productData);
-      setNotice('Producto creado.');
-    } else {
-      productoService.update(editingProductId, productData);
-      setNotice('Producto actualizado.');
+    try {
+      if (editingProductId === null) {
+        await productoService.create(productData);
+        setNotice('Producto creado.');
+      } else {
+        await productoService.update(editingProductId, productData);
+        setNotice('Producto actualizado.');
+      }
+      await refreshProducts();
+      resetProductForm();
+    } catch (err) {
+      setError(err.message || 'Error al guardar producto');
     }
-    refreshProducts();
-    resetProductForm();
   };
 
   const editProduct = (product) => {
@@ -98,12 +161,16 @@ function AdminPage({ currentUser }) {
     setError('');
   };
 
-  const deleteProduct = (product) => {
+  const deleteProduct = async (product) => {
     if (!window.confirm(`¿Eliminar ${product.nombre}?`)) return;
-    productoService.delete(product.id);
-    refreshProducts();
-    if (editingProductId === product.id) resetProductForm();
-    setNotice('Producto eliminado.');
+    try {
+      await productoService.delete(product.id);
+      await refreshProducts();
+      if (editingProductId === product.id) resetProductForm();
+      setNotice('Producto eliminado.');
+    } catch (err) {
+      setError(err.message || 'Error al eliminar producto');
+    }
   };
 
   const resetCategoryForm = () => {
@@ -111,17 +178,21 @@ function AdminPage({ currentUser }) {
     setEditingCategoryId(null);
   };
 
-  const submitCategory = (event) => {
+  const submitCategory = async (event) => {
     event.preventDefault();
-    if (editingCategoryId === null) {
-      categoriaService.create(categoryForm);
-      setNotice('Categoría creada.');
-    } else {
-      categoriaService.update(editingCategoryId, categoryForm);
-      setNotice('Categoría actualizada.');
+    try {
+      if (editingCategoryId === null) {
+        await categoriaService.create(categoryForm);
+        setNotice('Categoría creada.');
+      } else {
+        await categoriaService.update(editingCategoryId, categoryForm);
+        setNotice('Categoría actualizada.');
+      }
+      await refreshCategories();
+      resetCategoryForm();
+    } catch (err) {
+      setError(err.message || 'Error al guardar categoría');
     }
-    refreshCategories();
-    resetCategoryForm();
   };
 
   const editCategory = (category) => {
@@ -130,17 +201,21 @@ function AdminPage({ currentUser }) {
     setNotice('');
   };
 
-  const deleteCategory = (category) => {
+  const deleteCategory = async (category) => {
     const hasProducts = products.some((product) => product.categoriaId === category.id);
     if (hasProducts) {
       setError('No puedes eliminar una categoría que todavía tiene productos.');
       return;
     }
     if (!window.confirm(`¿Eliminar la categoría ${category.nombre}?`)) return;
-    categoriaService.delete(category.id);
-    refreshCategories();
-    setNotice('Categoría eliminada.');
-    setError('');
+    try {
+      await categoriaService.delete(category.id);
+      await refreshCategories();
+      setNotice('Categoría eliminada.');
+      setError('');
+    } catch (err) {
+      setError(err.message || 'Error al eliminar categoría');
+    }
   };
 
   const resetUserForm = () => {
@@ -148,7 +223,7 @@ function AdminPage({ currentUser }) {
     setEditingUserId(null);
   };
 
-  const submitUser = (event) => {
+  const submitUser = async (event) => {
     event.preventDefault();
     const userData = { ...userForm, correo: userForm.correo.trim().toLowerCase() };
     const duplicateEmail = users.some((user) =>
@@ -159,17 +234,21 @@ function AdminPage({ currentUser }) {
       return;
     }
 
-    if (editingUserId === null) {
-      usuarioService.create(userData);
-      setNotice('Usuario creado.');
-    } else {
-      const { password, ...profileData } = userData;
-      usuarioService.update(editingUserId, password ? { ...profileData, password } : profileData);
-      setNotice('Usuario actualizado.');
+    try {
+      if (editingUserId === null) {
+        await usuarioService.create(userData);
+        setNotice('Usuario creado.');
+      } else {
+        const { password, ...profileData } = userData;
+        await usuarioService.update(editingUserId, password ? { ...profileData, password } : profileData);
+        setNotice('Usuario actualizado.');
+      }
+      await refreshUsers();
+      resetUserForm();
+      setError('');
+    } catch (err) {
+      setError(err.message || 'Error al guardar usuario');
     }
-    refreshUsers();
-    resetUserForm();
-    setError('');
   };
 
   const editUser = (user) => {
@@ -184,17 +263,22 @@ function AdminPage({ currentUser }) {
     setNotice('');
   };
 
-  const deleteUser = (user) => {
+  const deleteUser = async (user) => {
     if (user.id === currentUser?.id) {
       setError('No puedes eliminar la cuenta que está usando este panel.');
       return;
     }
-    if (!window.confirm(`¿Eliminar la cuenta de ${user.nombre}?`)) return;
-    usuarioService.delete(user.id);
-    refreshUsers();
-    if (selectedUser?.id === user.id) setSelectedUser(null);
-    setNotice('Usuario eliminado.');
-    setError('');
+    if (!window.confirm(`¿Eliminar el usuario ${user.nombre}?`)) return;
+    try {
+      await usuarioService.delete(user.id);
+      await refreshUsers();
+      if (editingUserId === user.id) resetUserForm();
+      if (selectedUser?.id === user.id) setSelectedUser(null);
+      setNotice('Usuario eliminado.');
+      setError('');
+    } catch (err) {
+      setError(err.message || 'Error al eliminar usuario');
+    }
   };
 
   const handleTicketStatus = (ticket) => {

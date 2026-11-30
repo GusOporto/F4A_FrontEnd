@@ -1,9 +1,26 @@
+import { useState, useEffect } from 'react';
 import Enlaces from '../components/atoms/Enlaces';
 import Text from '../components/atoms/Text';
 import { categoriaService } from '../data/dbService';
 
 function CategoriesPage() {
-  const categories = categoriaService.getAll();
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    categoriaService.getAll()
+      .then((data) => {
+        if (isMounted) {
+          setCategories(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setLoading(false);
+      });
+    return () => { isMounted = false; };
+  }, []);
 
   return (
     <section className="route-page">

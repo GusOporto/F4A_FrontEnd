@@ -94,7 +94,7 @@ function CartPage() {
   };
 
   // Procesar la orden de compra (Soporta simulación de éxito o fallo)
-  const handleSubmitOrden = (e, simularError = false) => {
+  const handleSubmitOrden = async (e, simularError = false) => {
     e.preventDefault();
     setMensaje({ tipo: '', texto: '' });
 
@@ -138,7 +138,7 @@ function CartPage() {
 
     // FLUJO NORMAL / PAGO EXITOSO
     try {
-      ventaService.crearOrden(datosOrden);
+      await ventaService.crearOrden(datosOrden);
       handleClearCart();
       navigate('/pago-exitoso');
     } catch (err) {

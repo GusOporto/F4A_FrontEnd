@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Text from '../components/atoms/Text';
 import ProductCard from '../components/organisms/ProductCard';
@@ -7,10 +8,27 @@ import { cartService } from '../services/cartService';
 function SearchPage({ isLoggedIn }) {
   const [searchParams] = useSearchParams();
   const query = (searchParams.get('q') || '').trim();
-  const normalized = query.toLocaleLowerCase('es-CL');
+  const [productos, setProductos] = useState([]);
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    let isMounted = true;
+    productoService.getAllWithCategory()
+      .then((data) => {
+        if (isMounted) {
+          setProductos(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setLoading(false);
+      });
+    return () => { isMounted = false; };
+  }, []);
+
+  const normalized = query.toLocaleLowerCase('es-CL');
   const resultados = query
-    ? productoService.getAllWithCategory().filter((producto) =>
+    ? productos.filter((producto) =>
         [producto.nombre, producto.categoria, producto.descripcion]
           .some((valor) => String(valor ?? '').toLocaleLowerCase('es-CL').includes(normalized))
       )

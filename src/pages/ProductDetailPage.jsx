@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Text from '../components/atoms/Text';
 import { productoService } from '../data/dbService';
@@ -6,12 +7,36 @@ import { cartService } from '../services/cartService';
 function ProductDetailPage({ isLoggedIn }) {
     const { id } = useParams();
     const navigate = useNavigate();
-    const producto = productoService.getById(id);
+    const [producto, setProducto] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        let isMounted = true;
+        productoService.getById(id)
+            .then((data) => {
+                if (isMounted) {
+                    setProducto(data);
+                    setLoading(false);
+                }
+            })
+            .catch(() => {
+                if (isMounted) setLoading(false);
+            });
+        return () => { isMounted = false; };
+    }, [id]);
 
     const handleAgregarAlCarrito = (producto, cantidadSeleccionada = 1) => {
         cartService.addItem(producto, cantidadSeleccionada);
         alert(`¡${cantidadSeleccionada} unidad(es) de "${producto.nombre}" añadida(s) al carrito con éxito!`);
     };
+
+    if (loading) {
+        return (
+            <div className="container my-5 text-center">
+                <Text variant="p">Cargando producto...</Text>
+            </div>
+        );
+    }
 
     if (!producto) {
         return (

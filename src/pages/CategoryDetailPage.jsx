@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Text from '../components/atoms/Text';
 import ProductCard from '../components/organisms/ProductCard';
@@ -7,14 +8,42 @@ import { cartService } from '../services/cartService';
 function CategoryDetailPage({ isLoggedIn }) {
   const { id } = useParams();
   const categoryId = Number(id);
-  const category = categoriaService.getAll().find((item) => item.id === categoryId);
-  const products = productoService.getAllWithCategory()
-    .filter((product) => product.categoriaId === categoryId);
+  const [category, setCategory] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    Promise.all([
+      categoriaService.getAll(),
+      productoService.getAllWithCategory()
+    ])
+      .then(([cats, prods]) => {
+        if (!isMounted) return;
+        const currentCat = cats.find((item) => item.id === categoryId);
+        setCategory(currentCat || null);
+        setProducts(prods.filter((product) => product.categoriaId === categoryId));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => { isMounted = false; };
+  }, [categoryId]);
 
   const handleAgregarAlCarrito = (producto) => {
     cartService.addItem(producto);
     alert(`¡Producto "${producto.nombre}" añadido al carrito con éxito!`);
   };
+
+  if (loading) {
+    return (
+      <section className="route-page text-center">
+        <Text variant="p">Cargando categoría...</Text>
+      </section>
+    );
+  }
 
   if (!category) {
     return (
