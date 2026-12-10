@@ -24,7 +24,12 @@ export async function apiClient(endpoint, options = {}) {
 
   if (!response.ok) {
     const errorMsg = data?.message || data?.mensaje || data?.error || `Error ${response.status}: Solicitud fallida`;
-    throw new Error(errorMsg);
+    const error = new Error(errorMsg);
+    // Permite a los servicios distinguir un endpoint inexistente (404/405)
+    // de un error real de negocio (401, 500, etc.).
+    error.status = response.status;
+    error.data = data;
+    throw error;
   }
 
   return data;

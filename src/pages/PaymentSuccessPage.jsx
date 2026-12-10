@@ -5,7 +5,6 @@ import { ventaService } from '../data/dbService';
 function PaymentSuccessPage() {
     const navigate = useNavigate();
     const [ultimaOrden, setUltimaOrden] = useState(null);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         let isMounted = true;
@@ -13,12 +12,9 @@ function PaymentSuccessPage() {
             .then((ventas) => {
                 if (isMounted) {
                     setUltimaOrden(ventas.at(-1) || null);
-                    setLoading(false);
                 }
             })
-            .catch(() => {
-                if (isMounted) setLoading(false);
-            });
+            .catch(() => {});
         return () => { isMounted = false; };
     }, []);
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import Enlaces from '../components/atoms/Enlaces';
 import Text from '../components/atoms/Text';
-import { categoriaService, productoService, ticketService, usuarioService, ventaService } from '../data/dbService';
+import { categoriaService, normalizarEstadoOrden, productoService, ticketService, usuarioService, ventaService } from '../data/dbService';
 import '../styles/pages/AdminPage.css';
 
 const formatCLP = (amount) => new Intl.NumberFormat('es-CL', {
@@ -30,7 +30,6 @@ function AdminPage({ currentUser }) {
   const [selectedUser, setSelectedUser] = useState(null);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
 
   const refreshProducts = async () => {
     try {
@@ -68,6 +67,15 @@ function AdminPage({ currentUser }) {
     }
   };
 
+  const refreshSales = async () => {
+    try {
+      const data = await ventaService.getAll();
+      setSales(data);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   useEffect(() => {
     let isMounted = true;
     Promise.all([
@@ -84,18 +92,40 @@ function AdminPage({ currentUser }) {
         setSales(sls);
         setUsers(usrs);
         setTickets(tcks);
-        setLoading(false);
       })
       .catch((err) => {
         if (isMounted) {
           setError(err.message || 'Error al cargar datos');
-          setLoading(false);
         }
       });
     return () => { isMounted = false; };
   }, []);
 
-  const completedSales = sales.filter((sale) => sale.estado === 'Completado');
+  // Las órdenes, usuarios y el stock pueden cambiar desde otros dispositivos
+  // mientras el panel está abierto: se refrescan al recuperar el foco.
+  useEffect(() => {
+    const refreshFromApi = () => {
+      Promise.resolve(ventaService.getAll()).then(setSales).catch((e) => console.error(e));
+      Promise.resolve(productoService.getAllWithCategory()).then(setProducts).catch((e) => console.error(e));
+      Promise.resolve(usuarioService.getAll()).then(setUsers).catch((e) => console.error(e));
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refreshFromApi();
+    };
+
+    window.addEventListener('focus', refreshFromApi);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', refreshFromApi);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
+  const completedSales = sales.filter((sale) => normalizarEstadoOrden(sale.estado) === 'Completado');
+
+  const esUsuarioActual = (user) => user.id === currentUser?.id
+    || (user.correo && currentUser?.correo
+      && String(user.correo).toLowerCase() === String(currentUser.correo).toLowerCase());
   const salesTotal = completedSales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
   const criticalProducts = products.filter((product) => product.stock <= 5);
   const pendingTickets = tickets.filter((ticket) => ticket.estado === 'Pendiente').length;
@@ -227,7 +257,7 @@ function AdminPage({ currentUser }) {
     event.preventDefault();
     const userData = { ...userForm, correo: userForm.correo.trim().toLowerCase() };
     const duplicateEmail = users.some((user) =>
-      user.id !== editingUserId && user.correo.toLowerCase() === userData.correo
+      user.id !== editingUserId && String(user.correo || '').toLowerCase() === userData.correo
     );
     if (duplicateEmail) {
       setError('Ya existe una cuenta con ese correo.');
@@ -264,7 +294,7 @@ function AdminPage({ currentUser }) {
   };
 
   const deleteUser = async (user) => {
-    if (user.id === currentUser?.id) {
+    if (esUsuarioActual(user)) {
       setError('No puedes eliminar la cuenta que está usando este panel.');
       return;
     }
@@ -322,9 +352,12 @@ function AdminPage({ currentUser }) {
       </div>
 
       <section id="admin-products" className="admin-panel-section" aria-label="Gestión de productos">
-        <div className="admin-section-heading">
-          <Text variant="h2" className="admin-section-title">Productos</Text>
-          <Text className="admin-section-description">Crea, edita, elimina y revisa el stock del catálogo.</Text>
+        <div className="admin-section-heading admin-section-heading--action">
+          <div>
+            <Text variant="h2" className="admin-section-title">Productos</Text>
+            <Text className="admin-section-description">Crea, edita, elimina y revisa el stock del catálogo.</Text>
+          </div>
+          <button className="btn btn-sm btn-outline-success" type="button" onClick={refreshProducts}>Actualizar stock</button>
         </div>
         <form className="admin-product-form" onSubmit={submitProduct}>
           <Text variant="h3" className="admin-form-title">{editingProductId === null ? 'Nuevo producto' : 'Editar producto'}</Text>
@@ -368,7 +401,7 @@ function AdminPage({ currentUser }) {
       </section>
 
       <section id="admin-orders" className="admin-panel-section" aria-label="Órdenes y boletas">
-        <div className="admin-section-heading"><Text variant="h2" className="admin-section-title">Órdenes y boletas</Text><Text className="admin-section-description">Consulta las ventas y abre el detalle de cada boleta.</Text></div>
+        <div className="admin-section-heading admin-section-heading--action"><div><Text variant="h2" className="admin-section-title">Órdenes y boletas</Text><Text className="admin-section-description">Consulta las ventas y abre el detalle de cada boleta.</Text></div><button className="btn btn-sm btn-outline-success" type="button" onClick={refreshSales}>Actualizar órdenes</button></div>
         <AdminTableWrap>
           <table className="table table-dark table-striped align-middle mb-0">
             <thead><tr><th>Orden</th><th>Boleta</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Total</th><th>Detalle</th></tr></thead>
@@ -385,9 +418,15 @@ function AdminPage({ currentUser }) {
       </section>
 
       <section id="admin-users" className="admin-panel-section" aria-label="Gestión de usuarios">
-        <div className="admin-section-heading"><Text variant="h2" className="admin-section-title">Usuarios</Text><Text className="admin-section-description">Administra cuentas y consulta el historial de compras.</Text></div>
+        <div className="admin-section-heading admin-section-heading--action">
+          <div>
+            <Text variant="h2" className="admin-section-title">Usuarios</Text>
+            <Text className="admin-section-description">Administra cuentas y consulta el historial de compras.</Text>
+          </div>
+          <button className="btn btn-sm btn-outline-success" type="button" onClick={refreshUsers}>Actualizar usuarios</button>
+        </div>
         <form className="admin-product-form" onSubmit={submitUser}><Text variant="h3" className="admin-form-title">{editingUserId === null ? 'Nuevo usuario' : 'Editar usuario'}</Text><div className="admin-form-grid"><label>Nombre<input className="form-control" name="nombre" value={userForm.nombre} onChange={updateField(setUserForm)} required /></label><label>Apellidos<input className="form-control" name="apellidos" value={userForm.apellidos} onChange={updateField(setUserForm)} required /></label><label>Correo<input className="form-control" name="correo" type="email" value={userForm.correo} onChange={updateField(setUserForm)} required /></label><label>{editingUserId === null ? 'Contraseña' : 'Nueva contraseña (opcional)'}<input className="form-control" name="password" type="password" value={userForm.password} onChange={updateField(setUserForm)} required={editingUserId === null} /></label><label>Rol<select className="form-select" name="rol" value={userForm.rol} onChange={updateField(setUserForm)}><option value="cliente">Cliente</option><option value="admin">Administrador</option></select></label></div><div className="admin-form-actions"><button className="btn btn-success" type="submit">{editingUserId === null ? 'Crear usuario' : 'Guardar cambios'}</button>{editingUserId !== null && <button className="btn btn-outline-light" type="button" onClick={resetUserForm}>Cancelar</button>}</div></form>
-        <AdminTableWrap><table className="table table-dark table-striped align-middle mb-0"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Compras</th><th>Acciones</th></tr></thead><tbody>{users.map((user) => <tr key={user.id}><td>{user.nombre} {user.apellidos}</td><td>{user.correo}</td><td>{user.rol}</td><td><button className="btn btn-sm btn-outline-info" type="button" onClick={() => setSelectedUser(user)}>Historial</button></td><td className="admin-row-actions"><button className="btn btn-sm btn-outline-success" type="button" onClick={() => editUser(user)}>Editar</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={user.id === currentUser?.id} onClick={() => deleteUser(user)}>Eliminar</button></td></tr>)}</tbody></table></AdminTableWrap>
+        <AdminTableWrap><table className="table table-dark table-striped align-middle mb-0"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Compras</th><th>Acciones</th></tr></thead><tbody>{users.map((user) => <tr key={user.id}><td>{user.nombre} {user.apellidos}</td><td>{user.correo}</td><td>{user.rol}</td><td><button className="btn btn-sm btn-outline-info" type="button" onClick={() => setSelectedUser(user)}>Historial</button></td><td className="admin-row-actions"><button className="btn btn-sm btn-outline-success" type="button" onClick={() => editUser(user)}>Editar</button><button className="btn btn-sm btn-outline-danger" type="button" disabled={esUsuarioActual(user)} onClick={() => deleteUser(user)}>Eliminar</button></td></tr>)}</tbody></table></AdminTableWrap>
         {selectedUser && <section className="admin-receipt" aria-label="Historial de compras"><div className="admin-section-heading"><Text variant="h3" className="admin-form-title">Compras de {selectedUser.nombre}</Text><button className="btn btn-sm btn-outline-light" type="button" onClick={() => setSelectedUser(null)}>Cerrar</button></div><AdminTableWrap><table className="table table-dark table-striped align-middle mb-0"><thead><tr><th>Orden</th><th>Fecha</th><th>Estado</th><th>Total</th></tr></thead><tbody>{sales.filter((sale) => sale.usuarioId === selectedUser.id).map((sale) => <tr key={sale.id}><td>{sale.id}</td><td>{sale.fecha}</td><td>{sale.estado}</td><td>{formatCLP(sale.total)}</td></tr>)}{!sales.some((sale) => sale.usuarioId === selectedUser.id) && <tr><td colSpan="4" className="text-center py-3">Este usuario aún no tiene compras.</td></tr>}</tbody></table></AdminTableWrap></section>}
       </section>
 

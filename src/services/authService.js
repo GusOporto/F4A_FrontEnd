@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8081';
+const API_URL = import.meta.env.VITE_API_URL ?? 'https://f4a-backend.onrender.com';
 const SESSION_KEY = 'f4a_session';
 
 async function request(path, options = {}) {
